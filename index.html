@@ -70,7 +70,33 @@ body.pulse .aura i{animation-play-state:running;opacity:.75;transition:opacity 1
 .picks .flag{margin:0}
 .picksT{color:var(--sub);font-size:12px;font-weight:600;margin:0 0 8px}
 </style>
-<div class="wrap viewonly" id="picksWrap" hidden><div class="picksT" id="picksT"></div><div class="picks" id="picks"></div></div>
+<style>
+.relayL{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:0 20px 14px;margin:0 -20px;scrollbar-width:none}
+.relayL::-webkit-scrollbar{display:none}
+.relayL .lab{flex:none;font-size:13px;font-weight:700;margin-right:2px}
+.relayL button{flex:none;height:40px;padding:0 16px;border-radius:20px;border:0;background:rgba(255,255,255,.1);font-size:15px;font-weight:700;transition:transform .3s cubic-bezier(.2,.9,.2,1.3),background .3s}
+.relayL button:active{transform:scale(.94)}
+.relayL button[aria-pressed=true]{background:var(--ink);color:#000}
+.draft{font-size:11px;color:var(--dim);margin:-8px 0 12px}
+.rbar{display:none;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+body.relay .rbar{display:flex}
+.rbar .dots{display:flex;gap:4px;flex:1}
+.rbar .dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+.rbar .dots i.done{background:var(--ink)}
+.rbar .dots i.now b{position:absolute;left:0;top:0;bottom:0;background:var(--ink);width:0}
+.rbar .t{font-size:12px;font-weight:700;color:var(--sub);flex:none}
+.rbar button{flex:none;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:none;font-size:12px;font-weight:600;color:var(--sub)}
+.intro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.1) 70%)}
+.intro.go{animation:intro 3.2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes intro{0%{opacity:0}6%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.intro .c{font-size:13px;font-weight:600;color:rgba(255,255,255,.75);display:flex;align-items:center;opacity:0;animation:fade .5s .1s forwards}
+.intro .n{font-size:clamp(34px,9vw,60px);font-weight:900;letter-spacing:-.04em;line-height:.95;margin-top:4px}
+.intro .n span{display:inline-block;opacity:0;transform:translateY(70%) scale(.9);animation:ch .7s cubic-bezier(.2,.9,.2,1.3) forwards}
+.intro .r{font-size:14px;color:rgba(255,255,255,.75);margin-top:6px;opacity:0;animation:fade .5s .5s forwards}
+.intro .k{position:absolute;top:16px;right:18px;font-size:12px;font-weight:800;color:#fff;opacity:0;animation:fade .4s forwards}
+</style>
+<div class="wrap viewonly" id="picksWrap" hidden><div class="picksT" id="picksT"></div><div class="picks" id="picks"></div>
+ <div class="relayL" id="relayL"></div><div class="draft" id="draftNote" hidden>최애 릴레이 시안: 파트 구간은 임시 값이라 실제 파트와 맞지 않아요.</div></div>
 <div class="wrap grid">
 <section>
  <style>
@@ -88,7 +114,8 @@ body.pulse .aura i{animation-play-state:running;opacity:.75;transition:opacity 1
 body.tagging .strip,body.tagging .stage .cards{display:none}
 </style>
  <div class="stage">
- <div class="vid"><div id="player"></div><div class="flash" id="flash" aria-hidden="true"></div></div>
+ <div class="vid"><div id="player"></div><div class="flash" id="flash" aria-hidden="true"></div><div class="intro" id="intro" aria-hidden="true"></div></div>
+ <div class="rbar" id="rbar"><span class="t" id="rT"></span><div class="dots" id="rDots"></div><button type="button" id="rStop">그만 보기</button></div>
  <div class="strip viewonly" id="strip"><div class="cw"><b id="nowWho">재생하면 지금 파트가 나와요</b><span id="nowCv"></span></div><div class="nx"><span>다음</span><b id="nextWho">–</b></div></div>
  <div class="cards" id="cards"></div>
  </div>
@@ -365,7 +392,7 @@ function tick(){const t=origT(),T=total();$('now').textContent=fmt(t);$('total')
 function renderStrip(anim){const s=S.segs[cur],n=S.segs[cur+1];$('nowWho').textContent=s?who(s):(S.segs.length?'재생하면 지금 파트가 나와요':(S.team||'커버 영상'));$('nowCv').textContent=s?cover(s):(S.segs.length?'':'파트 태깅 전 · 멤버 카드를 밀어 보세요');$('nextWho').textContent=n?who(n):'–';
  if(anim){const el=$('strip');el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}}
 function playing(){return ready&&player.getPlayerState&&player.getPlayerState()===1}
-function flash(){const s=S.segs[cur];if(!s||document.body.classList.contains('tagging'))return;const f=$('flash');f.classList.remove('go');void f.offsetWidth;
+function flash(){const s=S.segs[cur];if(!s||document.body.classList.contains('tagging')||R)return;const f=$('flash');f.classList.remove('go');void f.offsetWidth;
  f.innerHTML='<b>'+[...who(s)].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':esc(c)}</span>`).join('')+'</b><em>'+esc(cover(s))+'</em>';f.classList.add('go')}
 let raf=0;function glide(box,to){cancelAnimationFrame(raf);const from=box.scrollTop,d=to-from,t0=performance.now(),D=700;if(matchMedia('(prefers-reduced-motion:reduce)').matches){box.scrollTop=to;return}
  const st=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,4);box.scrollTop=from+d*e;if(p<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)}
@@ -447,13 +474,39 @@ function renderPicks(){if(!CAT||!CAT.videos||!CAT.videos.length)return;$('picksW
  const sg=(CAT.songs||{})[CAT.videos[0].song]||{};$('picksT').textContent=(sg.song||'')+' 커버 '+CAT.videos.length+'개';
  $('picks').innerHTML=CAT.videos.map((v,i)=>`<button type="button" data-v="${i}" aria-pressed="${v.videoId===S.videoId}">${flag(v.cc)}${esc(v.team)}</button>`).join('')}
 function openVideo(v){clockStop();S=load(v.videoId)||fromCat(v);hist=[];cur=-2;crewKey='';renderAll();renderPicks();if(ready)player.loadVideoById(S.videoId);try{localStorage.setItem('cover:last',S.videoId)}catch(e){}}
-$('picks').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)openVideo(CAT.videos[+b.dataset.v])});
+$('picks').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){stopRelay();openVideo(CAT.videos[+b.dataset.v])}});
+let R=null;
+function mainSolo(v,m){const D=fromCat(v),segs=D.segs,T=180;let best=null;
+ segs.forEach((s,k)=>{const e=k+1<segs.length?segs[k+1].t:T;if(s.type==='solo'&&s.m[0]===m){const d=e-s.t;if(!best||d>best.d)best={t:s.t,e,d}}});
+ if(!best)segs.forEach((s,k)=>{const e=k+1<segs.length?segs[k+1].t:T;if(segRoles(s).includes(m)&&!best)best={t:s.t,e,d:e-s.t}});return best}
+function renderRelayL(){if(!CAT||!CAT.videos)return;const sg=(CAT.songs||{})[CAT.videos[0].song]||{};
+ $('relayL').innerHTML='<span class="lab">최애 릴레이</span>'+(sg.roles||[]).map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${!!R&&R.m===i}">${esc(n)}</button>`).join('');
+ $('draftNote').hidden=!sg.draft}
+function startRelay(m){if(!ready){$('msg').textContent='영상이 준비되면 다시 눌러 주세요.';return}
+ const items=CAT.videos.map(v=>({v,seg:mainSolo(v,m)})).filter(x=>x.seg);if(!items.length)return;
+ R={m,items,i:-1};document.body.classList.add('relay');renderRelayL();nextRelay()}
+function nextRelay(){if(!R)return;R.i++;if(R.i>=R.items.length){stopRelay(true);return}
+ const {v,seg}=R.items[R.i];S=load(v.videoId)||fromCat(v);hist=[];cur=-2;crewKey='';renderAll();renderPicks();
+ R.end=seg.e;player.loadVideoById({videoId:S.videoId,startSeconds:Math.max(0,seg.t+S.offset)});renderRbar();showIntro(v,R.m);
+ setTimeout(()=>{const c=$('cards').querySelector('.mc[data-i="'+R.m+'"]');if(c){const box=$('cards');box.scrollTo({left:c.offsetLeft-(box.clientWidth-c.clientWidth)/2,behavior:'smooth'})}},300)}
+function stopRelay(done){R=null;document.body.classList.remove('relay');renderRelayL();if(done&&ready)player.pauseVideo()}
+function renderRbar(){if(!R)return;$('rT').textContent=rname(R.m)+' 릴레이 '+(R.i+1)+'/'+R.items.length;
+ $('rDots').innerHTML=R.items.map((_,i)=>`<i class="${i<R.i?'done':i===R.i?'now':''}">${i===R.i?'<b id="rNow"></b>':''}</i>`).join('')}
+function showIntro(v,m){const ds=dancersOf(m),nm=ds.map(d=>d.name).filter(Boolean).join(', ')||'댄서 미입력',el=$('intro');
+ el.classList.remove('go');void el.offsetWidth;
+ el.innerHTML=`<div class="k">${R.i+1} / ${R.items.length}</div><div class="c">${flag(v.cc)}${esc(v.team)}${v.city?' · '+esc(v.city):''}</div><div class="n">${[...nm].map((c,i)=>`<span style="animation-delay:${200+i*40}ms">${c===' '?'&nbsp;':esc(c)}</span>`).join('')}</div><div class="r">${esc(rname(m))} 역</div>`;
+ el.classList.add('go')}
+function relayTick(){if(!R||!ready||R.end==null)return;const t=origT(),seg=R.items[R.i].seg,p=Math.min(1,Math.max(0,(t-seg.t)/(seg.e-seg.t)));const b=document.getElementById('rNow');if(b)b.style.width=(p*100)+'%';
+ if(t>=R.end-0.15&&playing())nextRelay()}
+setInterval(relayTick,150);
+$('relayL').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;R&&R.m===m?stopRelay():startRelay(m)});
+$('rStop').addEventListener('click',()=>stopRelay());
 async function boot(){
  $('cc').innerHTML='<option value="">크루 국가 선택</option>'+CCS.map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join('');
  try{const r=await fetch('catalog.json',{cache:'no-store'});if(r.ok)CAT=await r.json()}catch(e){}
  try{const last=localStorage.getItem('cover:last');const saved=last&&load(last);if(saved)S=saved}catch(e){}
  if(S.demo&&CAT&&CAT.videos&&CAT.videos.length){const v=CAT.videos.find(x=>x.videoId===(()=>{try{return localStorage.getItem('cover:last')}catch(e){return null}})())||CAT.videos[0];S=fromCat(v)}
- renderPicks();
+ renderPicks();renderRelayL();
  renderAll();if(location.hash==='#tag')setMode(true);
  booted=true;makePlayer();
 }

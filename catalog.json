@@ -1,49 +1,352 @@
 {
  "note": "Extracted automatically from each video's YouTube description on 2026-12-16. Instagram handles marked partial were cut off in the page view and need checking.",
  "songs": {
-  "supernova": {"song": "aespa - Supernova", "roles": ["카리나", "지젤", "윈터", "닝닝"]}
+  "supernova": {
+   "song": "aespa - Supernova",
+   "roles": [
+    "카리나",
+    "지젤",
+    "윈터",
+    "닝닝"
+   ],
+   "draft": true,
+   "segs": [
+    {
+     "t": 0,
+     "type": "all",
+     "m": [],
+     "c": 0
+    },
+    {
+     "t": 8,
+     "type": "solo",
+     "m": [
+      0
+     ]
+    },
+    {
+     "t": 18,
+     "type": "solo",
+     "m": [
+      2
+     ]
+    },
+    {
+     "t": 27,
+     "type": "solo",
+     "m": [
+      1
+     ]
+    },
+    {
+     "t": 36,
+     "type": "solo",
+     "m": [
+      3
+     ]
+    },
+    {
+     "t": 45,
+     "type": "all",
+     "m": [],
+     "c": 0
+    },
+    {
+     "t": 66,
+     "type": "solo",
+     "m": [
+      2
+     ]
+    },
+    {
+     "t": 76,
+     "type": "solo",
+     "m": [
+      0
+     ]
+    },
+    {
+     "t": 86,
+     "type": "solo",
+     "m": [
+      3
+     ]
+    },
+    {
+     "t": 95,
+     "type": "solo",
+     "m": [
+      1
+     ]
+    },
+    {
+     "t": 104,
+     "type": "all",
+     "m": [],
+     "c": 2
+    },
+    {
+     "t": 125,
+     "type": "solo",
+     "m": [
+      1
+     ]
+    },
+    {
+     "t": 134,
+     "type": "unit",
+     "m": [
+      2,
+      3
+     ]
+    },
+    {
+     "t": 144,
+     "type": "solo",
+     "m": [
+      0
+     ]
+    },
+    {
+     "t": 154,
+     "type": "solo",
+     "m": [
+      3
+     ]
+    },
+    {
+     "t": 163,
+     "type": "all",
+     "m": [],
+     "c": 0
+    }
+   ]
+  }
  },
  "videos": [
-  {"videoId": "PZ0R2BHZnJs", "song": "supernova", "team": "iKloud", "city": "London", "cc": "gb", "crewIg": "",
+  {
+   "videoId": "PZ0R2BHZnJs",
+   "song": "supernova",
+   "team": "iKloud",
+   "city": "London",
+   "cc": "gb",
+   "crewIg": "",
    "dancers": [
-    {"name": "Hillary", "ig": "hillaryhihi.14", "roles": [0]},
-    {"name": "Elaine", "ig": "zhuyymakka", "roles": [1]},
-    {"name": "Xena", "ig": "xenana7", "roles": [2]},
-    {"name": "Lulu", "ig": "lulanda_c__", "roles": [3]}
-   ]},
-  {"videoId": "3FJR8nI6Imo", "song": "supernova", "team": "Z-Axis Dance Crew", "city": "Singapore", "cc": "sg", "crewIg": "",
+    {
+     "name": "Hillary",
+     "ig": "hillaryhihi.14",
+     "roles": [
+      0
+     ]
+    },
+    {
+     "name": "Elaine",
+     "ig": "zhuyymakka",
+     "roles": [
+      1
+     ]
+    },
+    {
+     "name": "Xena",
+     "ig": "xenana7",
+     "roles": [
+      2
+     ]
+    },
+    {
+     "name": "Lulu",
+     "ig": "lulanda_c__",
+     "roles": [
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "videoId": "3FJR8nI6Imo",
+   "song": "supernova",
+   "team": "Z-Axis Dance Crew",
+   "city": "Singapore",
+   "cc": "sg",
+   "crewIg": "",
    "dancers": [
-    {"name": "Eekie", "ig": "ee.kie", "roles": [0]},
-    {"name": "Kiki", "ig": "c1ar.de.lune", "roles": [1]},
-    {"name": "Ziran", "ig": "xxzxxan", "roles": [2]},
-    {"name": "JungA", "ig": "junga_aki", "roles": [3]}
-   ]},
-  {"videoId": "2N-KQ0d3Idw", "song": "supernova", "team": "Majesty Team", "city": "", "cc": "pl", "crewIg": "majestydanceteam",
+    {
+     "name": "Eekie",
+     "ig": "ee.kie",
+     "roles": [
+      0
+     ]
+    },
+    {
+     "name": "Kiki",
+     "ig": "c1ar.de.lune",
+     "roles": [
+      1
+     ]
+    },
+    {
+     "name": "Ziran",
+     "ig": "xxzxxan",
+     "roles": [
+      2
+     ]
+    },
+    {
+     "name": "JungA",
+     "ig": "junga_aki",
+     "roles": [
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "videoId": "2N-KQ0d3Idw",
+   "song": "supernova",
+   "team": "Majesty Team",
+   "city": "",
+   "cc": "pl",
+   "crewIg": "majestydanceteam",
    "dancers": [
-    {"name": "Roxana", "ig": "roxana_rudzinska", "roles": [0]},
-    {"name": "Oliwia", "ig": "2.oliwia", "roles": [1]},
-    {"name": "Marcin", "ig": "kovalczykmarcin", "roles": [2]},
-    {"name": "Oliwia", "ig": "olivia.slonik", "roles": [3]},
-    {"name": "Wika", "ig": "wikarudzinska", "roles": []},
-    {"name": "Sara", "ig": "strzyyga", "roles": []},
-    {"name": "Justyna", "ig": "justynabernas_", "roles": []},
-    {"name": "Aga", "ig": "sassnieszka", "roles": []},
-    {"name": "Billie", "ig": "xennie__", "roles": []},
-    {"name": "Kasia", "ig": "kachadp", "roles": []}
-   ]},
-  {"videoId": "D7xpV9rwzS4", "song": "supernova", "team": "UNLXMITED", "city": "Vienna", "cc": "at", "crewIg": "",
+    {
+     "name": "Roxana",
+     "ig": "roxana_rudzinska",
+     "roles": [
+      0
+     ]
+    },
+    {
+     "name": "Oliwia",
+     "ig": "2.oliwia",
+     "roles": [
+      1
+     ]
+    },
+    {
+     "name": "Marcin",
+     "ig": "kovalczykmarcin",
+     "roles": [
+      2
+     ]
+    },
+    {
+     "name": "Oliwia",
+     "ig": "olivia.slonik",
+     "roles": [
+      3
+     ]
+    },
+    {
+     "name": "Wika",
+     "ig": "wikarudzinska",
+     "roles": []
+    },
+    {
+     "name": "Sara",
+     "ig": "strzyyga",
+     "roles": []
+    },
+    {
+     "name": "Justyna",
+     "ig": "justynabernas_",
+     "roles": []
+    },
+    {
+     "name": "Aga",
+     "ig": "sassnieszka",
+     "roles": []
+    },
+    {
+     "name": "Billie",
+     "ig": "xennie__",
+     "roles": []
+    },
+    {
+     "name": "Kasia",
+     "ig": "kachadp",
+     "roles": []
+    }
+   ]
+  },
+  {
+   "videoId": "D7xpV9rwzS4",
+   "song": "supernova",
+   "team": "UNLXMITED",
+   "city": "Vienna",
+   "cc": "at",
+   "crewIg": "",
    "dancers": [
-    {"name": "Raffy", "ig": "rafflwaffl1", "roles": [0]},
-    {"name": "Catherine", "ig": "cafurine", "roles": [1]},
-    {"name": "Nellie", "ig": "l8formeeting", "roles": [2]},
-    {"name": "Keti", "ig": "k8iez", "roles": [3]}
-   ]},
-  {"videoId": "UhNn3MMOeTM", "song": "supernova", "team": "In Studio Bcn", "city": "Barcelona", "cc": "es", "crewIg": "",
+    {
+     "name": "Raffy",
+     "ig": "rafflwaffl1",
+     "roles": [
+      0
+     ]
+    },
+    {
+     "name": "Catherine",
+     "ig": "cafurine",
+     "roles": [
+      1
+     ]
+    },
+    {
+     "name": "Nellie",
+     "ig": "l8formeeting",
+     "roles": [
+      2
+     ]
+    },
+    {
+     "name": "Keti",
+     "ig": "k8iez",
+     "roles": [
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "videoId": "UhNn3MMOeTM",
+   "song": "supernova",
+   "team": "In Studio Bcn",
+   "city": "Barcelona",
+   "cc": "es",
+   "crewIg": "",
    "dancers": [
-    {"name": "Lucy", "ig": "luxxycc_", "roles": [0], "partial": true},
-    {"name": "Yoli", "ig": "zhizi_1", "roles": [1], "partial": true},
-    {"name": "Nieves", "ig": "nieves_jiax", "roles": [2], "partial": true},
-    {"name": "Sofia", "ig": "_sofia.0424", "roles": [3], "partial": true}
-   ]}
+    {
+     "name": "Lucy",
+     "ig": "luxxycc_",
+     "roles": [
+      0
+     ],
+     "partial": true
+    },
+    {
+     "name": "Yoli",
+     "ig": "zhizi_1",
+     "roles": [
+      1
+     ],
+     "partial": true
+    },
+    {
+     "name": "Nieves",
+     "ig": "nieves_jiax",
+     "roles": [
+      2
+     ],
+     "partial": true
+    },
+    {
+     "name": "Sofia",
+     "ig": "_sofia.0424",
+     "roles": [
+      3
+     ],
+     "partial": true
+    }
+   ]
+  }
  ]
 }
