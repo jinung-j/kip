@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>커버 플레이어</title>
+<meta name="claude:search" content="K팝 커버댄스 유튜브 영상을 보면서 지금 파트의 원곡 멤버와 그 역할을 맡은 커버 댄서를 보여주는 플레이어입니다. 흑백의 음악 앱 같은 화면에서 가사처럼 흐르는 파트 목록이 지금 파트만 크게 밝혀 줍니다. 태깅 화면으로 바꾸면 파트 구간을 찍고 댄서를 입력할 수 있습니다.">
+<style>
+:root{color-scheme:dark;--tint:#16181d;--bg:#0b0b0c;--ink:#f5f5f7;--sub:rgba(245,245,247,.56);--dim:rgba(245,245,247,.34);--line:rgba(255,255,255,.09);--fill:rgba(255,255,255,.07)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:linear-gradient(180deg,var(--tint) 0,transparent 620px);overflow-x:clip;transition:background 1s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.aura{position:fixed;inset:-20%;z-index:-1;pointer-events:none;overflow:hidden}
+.aura i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(80px);opacity:.55;background:radial-gradient(circle,color-mix(in srgb,var(--tint) 60%,#fff 14%) 0,transparent 65%);animation:drift 26s ease-in-out infinite alternate}
+.aura i:nth-child(2){left:40%;top:30%;animation-duration:34s;animation-delay:-8s;opacity:.4}
+.aura i:nth-child(3){left:10%;top:55%;animation-duration:41s;animation-delay:-15s;opacity:.3}
+body.pulse .aura i{animation-play-state:running;opacity:.75;transition:opacity 1.2s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vmax,8vmax) scale(1.15)}100%{transform:translate(-6vmax,14vmax) scale(.9)}}
+</style>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;height:34px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--ink)}
+</style>
+<div class="wrap top">
+ <div class="logo">Coverline</div>
+ <div class="seg" role="group" aria-label="화면"><button type="button" id="mView" aria-pressed="true">보기</button><button type="button" id="mTag" aria-pressed="false">태깅</button></div>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:48px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr);gap:20px}}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.vid>#player,.vid>iframe{position:absolute;inset:0;width:100%;height:100%}
+.flash{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 14px;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent);opacity:0}
+.flash.go{animation:flash 2.6s cubic-bezier(.2,.8,.2,1) forwards}
+.flash b{display:block;font-size:clamp(26px,6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.flash b span{display:inline-block;opacity:0;transform:translateY(60%) rotate(4deg);animation:ch .7s cubic-bezier(.2,.9,.2,1.2) forwards}
+.flash em{display:block;font-style:normal;font-size:14px;color:rgba(255,255,255,.7);margin-top:6px;opacity:0;animation:fade .6s .35s forwards}
+@keyframes flash{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes ch{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+.meta{margin-top:16px}
+.title{font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:0}
+.by{color:var(--sub);font-size:17px;margin-top:4px}
+.bar{height:4px;background:var(--fill);border-radius:2px;margin-top:18px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px;width:0}
+.times{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+.note{color:var(--sub);font-size:13px;margin-top:14px}
+</style>
+<div class="wrap grid">
+<section>
+ <div class="vid"><div id="player"></div><div class="flash" id="flash" aria-hidden="true"></div></div>
+ <div class="meta">
+  <h1 class="title" id="songTitle">곡 제목</h1>
+  <div class="by" id="byline">커버 영상</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="times"><span id="now">0:00</span><span id="total">0:00</span></div>
+  <div class="note" id="demoNote">지금 보이는 파트와 이름은 동작 확인용 예시예요.</div>
+ </div>
+
+<style>
+.tagonly{display:none}
+body.tagging .tagonly{display:block}
+body.tagging .viewonly{display:none}
+.card{background:var(--fill);border-radius:14px;padding:16px;margin-top:16px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 4px}
+.hint{color:var(--sub);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+input,select,textarea{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;font-size:16px}
+textarea{height:110px;width:100%;padding:10px 12px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.btn{height:40px;padding:0 16px;border-radius:20px;border:0;background:rgba(255,255,255,.12);font-size:14px;font-weight:600}
+.btn.pri{background:var(--ink);color:#000}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.keys button{height:56px;border-radius:12px;border:0;background:rgba(255,255,255,.1);font-weight:600;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.keys button small{color:var(--sub);font-size:11px;font-weight:500;margin-top:3px}
+.keys button:active{background:var(--ink);color:#000}
+.pend{min-height:20px;margin-top:8px;font-size:13px;color:var(--ink)}
+.tl{display:flex;height:34px;gap:2px;margin-top:12px;border-radius:8px;overflow:hidden}
+.tl button{border:0;padding:0 4px;background:rgba(255,255,255,.1);color:var(--sub);font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.tl button.on{background:var(--ink);color:#000}
+.clock{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-top:8px}
+.dn{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.dn .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
+.x{height:44px;border-radius:10px;border:0;background:none;color:var(--sub);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:none;font-size:13px;color:var(--sub)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:600}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+</style>
+ <div class="tagonly">
+  <div class="card">
+   <h2>영상 불러오기</h2>
+   <div class="row">
+    <select id="song" aria-label="곡"><option value="">곡 직접 입력</option><option value="supernova">aespa - Supernova</option></select>
+    <input id="url" style="flex:1 1 220px" placeholder="유튜브 주소" aria-label="유튜브 주소">
+    <button class="btn pri" type="button" id="load">불러오기</button>
+   </div>
+   <div class="row"><input id="team" style="flex:1 1 220px" placeholder="커버팀 이름" aria-label="커버팀 이름"></div>
+  </div>
+  <div class="card">
+   <h2>싱크 맞추기</h2>
+   <div class="hint">원곡 첫 박자에서 영상을 멈추고 누르세요.</div>
+   <div class="row"><button class="btn" type="button" id="setZero">지금 위치 = 원곡 0:00</button><input id="offset" type="number" step="0.1" style="width:100px" aria-label="오프셋(초)"><span class="hint">초</span></div>
+  </div>
+  <div class="card">
+   <h2>파트 태깅</h2>
+   <div class="hint">파트가 바뀌는 순간 누르세요. 두세 명을 빠르게 이어 누르면 유닛이 돼요. 키보드는 <kbd>1</kbd>~<kbd>9</kbd>, 전체 <kbd>0</kbd>.</div>
+   <div class="keys" id="keys"></div>
+   <div class="pend" id="pend" aria-live="polite"></div>
+   <div class="tl" id="tl"></div>
+   <div class="row"><button class="btn" type="button" id="undo">마지막 태그 취소</button><button class="btn" type="button" id="back5">5초 뒤로</button><button class="btn" type="button" id="clear">모두 지우기</button></div>
+  </div>
+  <div class="card">
+   <h2>태깅 시간</h2>
+   <div class="row"><span class="clock" id="clock">0:00</span><button class="btn" type="button" id="clockBtn">시작</button><button class="btn" type="button" id="clockReset">0으로</button></div>
+   <div class="hint" style="margin-top:6px">첫 태그를 찍으면 저절로 시작돼요.</div>
+  </div>
+ </div>
+</section>
+
+<style>
+.now{padding-top:4px}
+.lbl{color:var(--sub);font-size:13px;font-weight:600}
+.lyr{position:relative;margin-top:10px;max-height:440px;overflow-y:auto;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 80%,transparent 100%);padding:40px 0 120px}
+.lyr button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 0;color:var(--dim);transition:color .5s,transform .6s cubic-bezier(.2,.9,.2,1.15),filter .6s,opacity .6s;transform-origin:left center;filter:blur(calc(var(--d,0)*.45px));opacity:calc(1 - var(--d,0)*.1)}
+.lyr .who{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.lyr .cv{display:block;font-size:14px;font-weight:500;margin-top:2px}
+.lyr .t{font-size:12px;font-weight:500;margin-left:8px;font-variant-numeric:tabular-nums}
+.lyr button.on{color:var(--ink);transform:scale(1.08);filter:none;opacity:1}
+.eq{display:none;gap:2px;align-items:flex-end;height:14px;margin-left:8px;vertical-align:middle}
+.lyr button.on .eq{display:inline-flex}
+.eq i{width:3px;background:var(--ink);border-radius:1px;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+.lyr{scroll-behavior:auto}
+.lyr button.on .cv{color:var(--sub)}
+.lyr .empty{color:var(--sub);font-size:15px;padding:20px 0}
+.mem{margin-top:24px}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none}
+.av{position:relative;transition:background .4s,color .4s,transform .5s cubic-bezier(.2,.9,.2,1.3)}
+.mrow.on .av{background:var(--ink);color:#000;transform:scale(1.12)}
+.mrow.on .av::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ink);animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.mrow{transition:opacity .4s}
+.mem.live .mrow:not(.on){opacity:.45}
+.mrow .nm{flex:1}
+.mrow .nm b{display:block;font-weight:600}
+.mrow .nm span{color:var(--sub);font-size:14px}
+.mrow a{color:var(--sub);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:4px 10px}
+</style>
+<aside>
+ <div class="now viewonly">
+  <div class="lbl">파트</div>
+  <div class="lyr" id="lyr"></div>
+  <div class="mem">
+   <div class="lbl">원곡 멤버 → 커버 댄서</div>
+   <div id="mem"></div>
+  </div>
+ </div>
+ <div class="tagonly">
+  <div class="card" style="margin-top:0">
+   <h2>원곡 멤버</h2>
+   <div class="hint">곡마다 고정되는 멤버예요.</div>
+   <div id="rolesEd"></div>
+   <div class="row"><button class="btn" type="button" id="addRole">멤버 추가</button></div>
+  </div>
+  <div class="card">
+   <h2>커버 댄서</h2>
+   <div class="hint">맡은 멤버를 눌러 연결하세요. 아무도 안 고르면 추가 댄서예요.</div>
+   <div id="dancersEd"></div>
+   <div class="row"><button class="btn" type="button" id="addDancer">댄서 추가</button></div>
+  </div>
+  <div class="card">
+   <h2>데이터</h2>
+   <div class="hint">태깅 결과는 이 브라우저에 저장돼요. 다른 사람에게 보여주려면 아래 내용을 복사해 보내 주세요.</div>
+   <textarea id="json" aria-label="태깅 데이터" style="margin-top:10px"></textarea>
+   <div class="row"><button class="btn" type="button" id="copy">복사</button><button class="btn" type="button" id="apply">붙여넣은 내용 적용</button><span class="hint" id="msg"></span></div>
+  </div>
+ </div>
+</aside>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+{
+const DEMO_ID='2wslieomzuI';
+const PRESETS={supernova:{song:'aespa - Supernova',tint:'#1a1f2b',roles:['카리나','지젤','윈터','닝닝']}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function demo(){return{videoId:DEMO_ID,offset:0,demo:true,song:'예시 곡',team:'예시 커버팀',timeMs:0,
+ roles:['멤버 A','멤버 B','멤버 C','멤버 D','멤버 E'].map(n=>({name:n})),
+ dancers:[0,1,2,3,4].map(i=>({name:'댄서 '+(i+1),ig:'',roles:[i]})),
+ segs:[{t:0,type:'all',m:[],c:2},{t:12,type:'solo',m:[0]},{t:30,type:'solo',m:[1]},{t:44,type:'unit',m:[2,3]},{t:58,type:'solo',m:[4]},{t:70,type:'all',m:[],c:0},
+  {t:90,type:'solo',m:[1]},{t:106,type:'unit',m:[0,4]},{t:120,type:'solo',m:[3]},{t:134,type:'all',m:[],c:null},{t:152,type:'solo',m:[2]},{t:168,type:'all',m:[],c:0}]}}
+function migrate(d){
+ if(!d||!d.videoId)return null;
+ if(d.demo&&d.videoId===DEMO_ID)return demo();
+ const base={videoId:String(d.videoId),offset:+d.offset||0,demo:!!d.demo,song:d.song||'',team:d.team||'',timeMs:+d.timeMs||0};
+ if(Array.isArray(d.roles)&&Array.isArray(d.dancers))return{...base,roles:d.roles.map(r=>({name:r.name||'',color:r.color})),dancers:d.dancers.map(x=>({name:x.name||'',ig:x.ig||'',roles:Array.isArray(x.roles)?x.roles:[]})),
+  segs:(d.segs||[]).map(s=>({t:+s.t||0,type:s.type||'solo',m:Array.isArray(s.m)?s.m:[s.m],c:s.c??null})).sort((a,b)=>a.t-b.t)};
+ if(Array.isArray(d.members))return{...base,demo:false,roles:d.members.map(m=>({name:m.name})),dancers:d.members.map((m,i)=>({name:m.dancer||'',ig:m.ig||'',roles:[i]})),
+  segs:(d.segs||[]).map(s=>({t:+s.t||0,type:'solo',m:[s.m],c:null})).sort((a,b)=>a.t-b.t)};
+ return null}
+let S=demo(),player=null,ready=false,cur=-2,hist=[],pend=null,runSince=null;
+
+function save(){try{localStorage.setItem('cover:'+S.videoId,JSON.stringify(S));localStorage.setItem('cover:last',S.videoId)}catch(e){}}
+function load(id){try{return migrate(JSON.parse(localStorage.getItem('cover:'+id)))}catch(e){return null}}
+function parseId(s){s=(s||'').trim();const m=s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(s)?s:null}
+function total(){const d=ready&&player.getDuration?player.getDuration():0;const last=S.segs.length?S.segs[S.segs.length-1].t+10:60;return Math.max(d-S.offset,last,1)}
+function origT(){return ready&&player.getCurrentTime?player.getCurrentTime()-S.offset:0}
+function segAt(t){let k=-1;S.segs.forEach((s,i)=>{if(s.t<=t)k=i});return k}
+const rname=i=>(S.roles[i]||{}).name||'?';
+const segRoles=s=>s.type==='all'?S.roles.map((_,i)=>i):s.m;
+const dancersOf=r=>S.dancers.filter(d=>d.roles.includes(r));
+const dnames=r=>dancersOf(r).map(d=>d.name).filter(Boolean).join(', ');
+function who(s){if(s.type==='all')return '전체'+(s.c!=null&&S.roles[s.c]?' · 센터 '+rname(s.c):'');return s.m.map(rname).join(' · ')}
+function cover(s){if(s.type==='solo'){const n=dnames(s.m[0]);return n?'커버 · '+n:'커버 댄서 미입력'}
+ if(s.type==='all')return S.roles.length+'명 모두';return s.m.map(i=>dnames(i)||'?').join(' · ')}
+function tint(){const p=Object.values(PRESETS).find(p=>p.song===S.song);document.documentElement.style.setProperty('--tint',p?p.tint:'#16181d')}
+
+function renderMeta(){$('songTitle').textContent=S.song||'곡 제목 없음';$('byline').textContent=S.team||'커버팀 이름 없음';$('demoNote').style.display=S.demo?'':'none';tint()}
+function renderLyr(){
+ $('lyr').innerHTML=S.segs.length?S.segs.map((s,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}"><span class="who">${esc(who(s))}<span class="eq"><i></i><i></i><i></i></span><span class="t">${fmt(s.t)}</span></span><span class="cv">${esc(cover(s))}</span></button>`).join('')
+  :'<div class="empty">아직 태깅된 파트가 없어요. 태깅 화면에서 파트를 찍어 주세요.</div>'}
+function renderMem(){const s=S.segs[cur],act=s?segRoles(s):[];$('mem').parentElement.classList.toggle('live',!!s);
+ $('mem').innerHTML=S.roles.map((r,i)=>{const ds=dancersOf(i),ig=ds.map(d=>d.ig).filter(Boolean)[0];
+  return `<div class="mrow ${act.includes(i)?'on':''}"><div class="av">${esc((r.name||'?').slice(0,1))}</div><div class="nm"><b>${esc(r.name)}</b><span>${esc(ds.map(d=>d.name).filter(Boolean).join(', ')||'커버 댄서 미입력')}</span></div>${ig?`<a href="https://instagram.com/${esc(ig.replace(/^@/,''))}" target="_blank" rel="noopener">${esc(ig.startsWith('@')?ig:'@'+ig)}</a>`:''}</div>`}).join('')}
+function renderTl(){const T=total();
+ $('tl').innerHTML=S.segs.map((s,i)=>{const e=i+1<S.segs.length?S.segs[i+1].t:T;return `<button type="button" data-i="${i}" class="${i===cur?'on':''}" style="width:calc(${((e-s.t)/T*100).toFixed(3)}% - 2px)" aria-label="${esc(who(s))}, ${fmt(s.t)}부터">${esc(who(s))}</button>`}).join('')}
+function renderEditors(){
+ $('rolesEd').innerHTML=S.roles.map((r,i)=>`<div class="ed" data-i="${i}"><input value="${esc(r.name)}" aria-label="${i+1}번 멤버 이름"><button type="button" class="x" data-del="${i}" aria-label="${i+1}번 멤버 삭제">×</button></div>`).join('');
+ $('dancersEd').innerHTML=S.dancers.map((d,j)=>`<div class="dn" data-j="${j}"><div class="two"><input value="${esc(d.name)}" data-k="name" placeholder="댄서 이름" aria-label="댄서 ${j+1} 이름"><input value="${esc(d.ig)}" data-k="ig" placeholder="@인스타" aria-label="댄서 ${j+1} 인스타"><button type="button" class="x" data-ddel="${j}" aria-label="댄서 ${j+1} 삭제">×</button></div>
+  <div class="chips">${S.roles.map((r,i)=>`<button type="button" data-role="${i}" aria-pressed="${d.roles.includes(i)}">${esc(r.name)}</button>`).join('')}</div></div>`).join('');
+ $('keys').innerHTML=S.roles.map((r,i)=>`<button type="button" data-tag="${i}">${esc(r.name)}<small>${i<9?i+1:''}</small></button>`).join('')+`<button type="button" data-tag="all">전체<small>0</small></button>`;
+ $('team').value=S.team||''}
+function renderJson(){const {videoId,song,team,offset,roles,dancers,segs}=S;$('json').value=JSON.stringify({videoId,song,team,offset,timeMs:Math.round(clockMs()),roles,dancers,segs})}
+function renderAll(){$('offset').value=S.offset;renderMeta();renderEditors();renderLyr();renderMem();renderTl();renderClock();renderJson()}
+function changed(full){S.demo=false;save();if(full)renderEditors();renderMeta();renderLyr();renderTl();cur=-2;tick();renderJson()}
+
+function scrollLyr(){const b=$('lyr').querySelector('button.on');if(!b)return;const box=$('lyr');glide(box,b.offsetTop-box.clientHeight*0.3)}
+function tick(){const t=origT(),T=total();$('now').textContent=fmt(t);$('total').textContent=fmt(T);$('prog').style.width=Math.min(100,Math.max(0,t/T*100))+'%';
+ const k=segAt(t);if(k!==cur){const prev=cur;cur=k;[...$('lyr').querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i===cur);b.style.setProperty('--d',cur<0?0:Math.min(6,Math.abs(i-cur)))});[...$('tl').children].forEach((b,i)=>b.classList.toggle('on',i===cur));renderMem();scrollLyr();if(prev>=-1&&cur>=0&&playing())flash()}}
+function playing(){return ready&&player.getPlayerState&&player.getPlayerState()===1}
+function flash(){const s=S.segs[cur];if(!s||document.body.classList.contains('tagging'))return;const f=$('flash');f.classList.remove('go');void f.offsetWidth;
+ f.innerHTML='<b>'+[...who(s)].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':esc(c)}</span>`).join('')+'</b><em>'+esc(cover(s))+'</em>';f.classList.add('go')}
+let raf=0;function glide(box,to){cancelAnimationFrame(raf);const from=box.scrollTop,d=to-from,t0=performance.now(),D=700;if(matchMedia('(prefers-reduced-motion:reduce)').matches){box.scrollTop=to;return}
+ const st=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,4);box.scrollTop=from+d*e;if(p<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)}
+setInterval(()=>{if(ready)tick()},200);
+
+window.onYouTubeIframeAPIReady=()=>{
+ player=new YT.Player('player',{videoId:S.videoId,playerVars:Object.assign({playsinline:1,rel:0},location.protocol.startsWith('http')&&location.origin!=='null'?{origin:location.origin}:{}),events:{
+  onReady:()=>{ready=true;renderTl();tick()},onStateChange:e=>{document.body.classList.toggle('pulse',e.data===1);tick()},
+  onError:e=>{$('msg').textContent='영상을 불러오지 못했어요 (오류 '+e.data+').'}}})};
+
+function clockMs(){return (S.timeMs||0)+(runSince?Date.now()-runSince:0)}
+function renderClock(){const t=Math.floor(clockMs()/1000);$('clock').textContent=fmt(t);$('clockBtn').textContent=runSince?'일시정지':(S.timeMs?'계속':'시작')}
+function clockStop(){if(runSince){S.timeMs=clockMs();runSince=null;save();renderJson()}renderClock()}
+function clockStart(){if(!runSince)runSince=Date.now();renderClock()}
+setInterval(()=>{if(runSince)renderClock()},1000);
+setInterval(()=>{if(runSince){S.timeMs=clockMs();runSince=Date.now();save()}},10000);
+window.addEventListener('beforeunload',()=>{if(runSince){S.timeMs=clockMs();runSince=null;save()}});
+
+function startTag(){if(S.demo){S.segs=[];hist=[];S.demo=false}clockStart()}
+function addSeg(seg){S.segs=S.segs.filter(s=>Math.abs(s.t-seg.t)>0.3);S.segs.push(seg);S.segs.sort((a,b)=>a.t-b.t);hist.push(seg.t);changed()}
+function showPend(){$('pend').textContent=pend?'묶는 중: '+[...pend.set].map(rname).join(' · '):''}
+function press(r){if(!ready||!S.roles[r])return;startTag();
+ if(!pend)pend={t:Math.max(0,Math.round(origT()*10)/10),set:new Set()};
+ pend.set.add(r);clearTimeout(pend.timer);pend.timer=setTimeout(commit,600);showPend()}
+function commit(){const p=pend;pend=null;showPend();if(!p)return;const m=[...p.set].sort((a,b)=>a-b);
+ const type=m.length===1?'solo':(m.length>=S.roles.length?'all':'unit');addSeg({t:p.t,type,m:type==='all'?[]:m,c:null})}
+function tagAll(){if(!ready)return;startTag();if(pend){clearTimeout(pend.timer);pend=null;showPend()}addSeg({t:Math.max(0,Math.round(origT()*10)/10),type:'all',m:[],c:null})}
+
+function setMode(tag){document.body.classList.toggle('tagging',tag);$('mView').setAttribute('aria-pressed',!tag);$('mTag').setAttribute('aria-pressed',tag);if(!tag){renderLyr();cur=-2;tick()}}
+$('mView').addEventListener('click',()=>setMode(false));
+$('mTag').addEventListener('click',()=>setMode(true));
+
+$('load').addEventListener('click',()=>{const id=parseId($('url').value);
+ if(!id){$('msg').textContent='';$('url').setCustomValidity('유튜브 주소를 확인해 주세요');$('url').reportValidity();return}
+ $('url').setCustomValidity('');clockStop();const P=PRESETS[$('song').value];
+ S=load(id)||{videoId:id,offset:0,demo:false,song:P?P.song:'',team:'',timeMs:0,roles:(P?P.roles:['멤버 1','멤버 2','멤버 3','멤버 4']).map(n=>({name:n})),dancers:[],segs:[]};
+ if(!S.dancers.length)S.dancers=S.roles.map((_,i)=>({name:'',ig:'',roles:[i]}));
+ hist=[];cur=-2;save();renderAll();if(ready)player.loadVideoById(id)});
+$('url').addEventListener('input',()=>$('url').setCustomValidity(''));
+$('team').addEventListener('input',()=>{S.team=$('team').value;S.demo=false;save();renderMeta();renderJson()});
+$('lyr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;player.seekTo(S.segs[+b.dataset.i].t+S.offset,true);player.playVideo()});
+$('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;player.seekTo(S.segs[+b.dataset.i].t+S.offset,true);player.playVideo()});
+$('offset').addEventListener('change',()=>{S.offset=parseFloat($('offset').value)||0;changed()});
+$('setZero').addEventListener('click',()=>{if(!ready)return;S.offset=Math.round(player.getCurrentTime()*10)/10;$('offset').value=S.offset;changed()});
+$('back5').addEventListener('click',()=>{if(ready)player.seekTo(Math.max(0,player.getCurrentTime()-5),true)});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;b.dataset.tag==='all'?tagAll():press(+b.dataset.tag)});
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('tagging')||e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+ const m=(e.code||'').match(/^(?:Digit|Numpad)(\d)$/);if(!m)return;e.preventDefault();const n=+m[1];n===0?tagAll():press(n-1)});
+$('undo').addEventListener('click',()=>{const t=hist.pop();if(t===undefined)return;S.segs=S.segs.filter(s=>s.t!==t);changed()});
+$('clear').addEventListener('click',()=>{S.segs=[];hist=[];changed()});
+$('clockBtn').addEventListener('click',()=>runSince?clockStop():clockStart());
+$('clockReset').addEventListener('click',()=>{if(runSince)runSince=Date.now();S.timeMs=0;save();renderClock();renderJson()});
+
+$('rolesEd').addEventListener('input',e=>{const r=e.target.closest('.ed');if(!r)return;S.roles[+r.dataset.i].name=e.target.value;S.demo=false;save();renderLyr();renderMem();renderTl();renderJson()});
+$('rolesEd').addEventListener('change',()=>renderEditors());
+$('rolesEd').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del,fix=x=>x>i?x-1:x;
+ S.roles.splice(i,1);
+ S.segs=S.segs.map(s=>{const c=s.c===i?null:(s.c==null?null:fix(s.c));if(s.type==='all')return{...s,c};
+  const m=s.m.filter(x=>x!==i).map(fix);return m.length?{...s,m,type:m.length===1?'solo':'unit',c:m.length===1?null:c}:null}).filter(Boolean);
+ S.dancers.forEach(d=>{d.roles=d.roles.filter(x=>x!==i).map(fix)});changed(true)});
+$('addRole').addEventListener('click',()=>{S.roles.push({name:'멤버 '+(S.roles.length+1)});changed(true)});
+$('dancersEd').addEventListener('input',e=>{const r=e.target.closest('.dn');if(!r||!e.target.dataset.k)return;S.dancers[+r.dataset.j][e.target.dataset.k]=e.target.value;S.demo=false;save();renderLyr();renderMem();renderJson()});
+$('dancersEd').addEventListener('click',e=>{const r=e.target.closest('.dn');if(!r)return;const d=S.dancers[+r.dataset.j];
+ const rb=e.target.closest('[data-role]');if(rb){const i=+rb.dataset.role;d.roles=d.roles.includes(i)?d.roles.filter(x=>x!==i):d.roles.concat(i).sort((a,b)=>a-b);changed(true);return}
+ if(e.target.closest('[data-ddel]')){S.dancers.splice(+r.dataset.j,1);changed(true)}});
+$('addDancer').addEventListener('click',()=>{S.dancers.push({name:'',ig:'',roles:[]});changed(true)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('json').value);$('msg').textContent='복사했어요.'}catch(e){$('json').select();$('msg').textContent='선택된 내용을 직접 복사해 주세요.'}});
+$('apply').addEventListener('click',()=>{let d=null;try{d=migrate(JSON.parse($('json').value))}catch(e){}
+ if(!d){$('msg').textContent='내용 형식이 맞지 않아요.';return}
+ const same=d.videoId===S.videoId;S=d;S.demo=false;hist=[];save();cur=-2;renderAll();if(!same&&ready)player.loadVideoById(S.videoId);$('msg').textContent='적용했어요.'});
+
+async function boot(){
+ try{const last=localStorage.getItem('cover:last');const saved=last&&load(last);if(saved)S=saved}catch(e){}
+ if(S.demo){try{const r=await fetch('data.json',{cache:'no-store'});if(r.ok){const d=migrate(await r.json());if(d){S=d;S.demo=false}}}catch(e){}}
+ renderAll();if(location.hash==='#tag')setMode(true);
+ if(window.YT&&YT.Player)window.onYouTubeIframeAPIReady();
+}
+boot();
+}
+</script>
+</body>
+</html>
