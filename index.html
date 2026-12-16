@@ -371,10 +371,12 @@ let raf=0;function glide(box,to){cancelAnimationFrame(raf);const from=box.scroll
  const st=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,4);box.scrollTop=from+d*e;if(p<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)}
 setInterval(()=>{if(ready)tick()},200);
 
-window.onYouTubeIframeAPIReady=()=>{
+let booted=false,made=false;
+window.onYouTubeIframeAPIReady=()=>{if(booted)makePlayer()};
+function makePlayer(){if(made||!(window.YT&&YT.Player))return;made=true;
  player=new YT.Player('player',{videoId:S.videoId,playerVars:Object.assign({playsinline:1,rel:0},location.protocol.startsWith('http')&&location.origin!=='null'?{origin:location.origin}:{}),events:{
-  onReady:()=>{ready=true;try{if(player.getVideoData().video_id!==S.videoId)player.cueVideoById(S.videoId)}catch(e){}renderTl();renderMem();tick()},onStateChange:e=>{document.body.classList.toggle('pulse',e.data===1);tick()},
-  onError:e=>{$('msg').textContent='영상을 불러오지 못했어요 (오류 '+e.data+').'}}})};
+  onReady:()=>{ready=true;renderTl();renderMem();tick()},onStateChange:e=>{document.body.classList.toggle('pulse',e.data===1);tick()},
+  onError:e=>{$('msg').textContent='영상을 불러오지 못했어요 (오류 '+e.data+').'}}})}
 
 function clockMs(){return (S.timeMs||0)+(runSince?Date.now()-runSince:0)}
 function renderClock(){const t=Math.floor(clockMs()/1000);$('clock').textContent=fmt(t);$('clockBtn').textContent=runSince?'일시정지':(S.timeMs?'계속':'시작')}
@@ -452,8 +454,8 @@ async function boot(){
  try{const last=localStorage.getItem('cover:last');const saved=last&&load(last);if(saved)S=saved}catch(e){}
  if(S.demo&&CAT&&CAT.videos&&CAT.videos.length){const v=CAT.videos.find(x=>x.videoId===(()=>{try{return localStorage.getItem('cover:last')}catch(e){return null}})())||CAT.videos[0];S=fromCat(v)}
  renderPicks();
- renderAll();if(ready)player.cueVideoById(S.videoId);if(location.hash==='#tag')setMode(true);
- if(window.YT&&YT.Player)window.onYouTubeIframeAPIReady();
+ renderAll();if(location.hash==='#tag')setMode(true);
+ booted=true;makePlayer();
 }
 boot();
 }
