@@ -14,7 +14,7 @@ body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 -apple-system,Bli
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -42,7 +42,7 @@ body.pulse .aura i{animation-play-state:running;opacity:.75;transition:opacity 1
 </div>
 
 <style>
-.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;padding-bottom:48px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr);gap:20px}}
 .vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
 .vid>#player,.vid>iframe{position:absolute;inset:0;width:100%;height:100%}
@@ -227,17 +227,35 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
 .av2{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;margin-right:6px;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;vertical-align:-6px}
 .mc.on .av2{background:rgba(0,0,0,.12)}
 @media(min-width:861px){aside{position:sticky;top:12px}}
+.cards .mc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;height:64px;padding:0 12px;border-radius:14px;aspect-ratio:auto;flex:0 0 auto;max-width:none;justify-content:initial}
+.cards .mc::before,.cards .mc .mono,.cards .mc .ph,.cards .mc .live{display:none}
+.mc .pic{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;overflow:hidden;position:relative}
+.mc .pic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:filter .5s}
+.mc.on .pic{background:#000;color:#fff}
+.mc.on .pic img{filter:none}
+.mc.on .pic::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px #000 inset}
+.mc .tx{min-width:0}
+.cards .mc .dn{font-size:16px;font-weight:700;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards .mc .role{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.2;margin-top:3px;white-space:nowrap;overflow:hidden}
+.cards .mc .role .av2{width:16px;height:16px;margin:0;font-size:8px;vertical-align:0}
+.cards .mc .ig{margin:0;font-size:11px;padding:3px 8px;border-radius:10px;align-self:center;white-space:nowrap}
+.cards .mc.on{background:var(--ink);color:#000;box-shadow:none}
+.cards .mc.on .role,.cards .mc.on .ig{color:rgba(0,0,0,.6)}
+@media(max-width:860px){.cards .mc{min-width:172px;grid-template-columns:40px minmax(0,1fr);height:60px;padding:0 10px;column-gap:10px}.mc .pic{width:40px;height:40px;font-size:15px}.cards .mc .ig{display:none}}
+@media(max-width:860px){#memSlot{display:none}}
+#memSlot .cards{gap:6px}
+#memSlot .mc{height:64px}
 #memSlot .cards{flex-direction:column;overflow:visible;margin:0;padding:0;gap:8px}
-#memSlot .mc{flex:none;max-width:none;width:100%;height:104px}
-#memSlot .mc .mono{font-size:96px;top:-10%}
+#memSlot .mc{width:100%}
+
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin-top:28px}
 .sec h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .sec span{color:var(--sub);font-size:13px}
 </style>
- <div class="viewonly dimmable">
+ <div class="viewonly dimmable" hidden>
   <div class="crew" id="crew"><div class="bgimg" id="crewBg"></div><div class="in"><div class="k">커버 크루</div><h2 id="crewName"></h2><div class="facts" id="crewFacts"></div><p id="crewBio"></p></div></div>
  </div>
- <div class="now viewonly dimmable" style="margin-top:28px">
+ <div class="now viewonly dimmable" style="margin-top:28px" hidden>
   <div class="lbl">전체 파트</div>
   <div class="lyr" id="lyr"></div>
  </div>
@@ -392,12 +410,9 @@ function renderCrew(){const name=S.team||'커버팀 이름 없음',key=name+'|'+
  $('crewBio').textContent=S.crewBio||''}
 function renderMem(){const s=S.segs[cur],act=s?segRoles(s):[];
  $('cards').innerHTML=S.roles.map((r,i)=>{const ds=dancersOf(i),d=ds[0]||{},nm=ds.map(x=>x.name).filter(Boolean).join(', ');
-  return `<article class="mc ${act.includes(i)?'on':''} ${d.photo?'has':''}" data-i="${i}">${d.photo?`<div class="ph" style="background-image:url(&quot;${esc(d.photo)}&quot;)"></div>`:''}<div class="mono" aria-hidden="true">${esc((nm||r.name||'?').slice(0,1))}</div>
-  <div class="live">지금 이 파트</div>
-  <div class="dn">${esc(nm||'댄서 미입력')}</div>
-  <div class="role">${r.photo?`<img class="av2" src="${esc(r.photo)}" alt="">`:`<span class="av2">${esc((r.name||'?').slice(0,1))}</span>`}${esc(r.name)} 역</div>
-  ${d.ig?`<a class="ig" href="${esc(igUrl(d.ig))}" target="_blank" rel="noopener">${esc(igTxt(d.ig))}</a>`:'<span class="ig">인스타 미입력</span>'}
-</article>`}).join('');
+  return `<article class="mc ${act.includes(i)?'on':''}" data-i="${i}" ${d.ig?`data-ig="${esc(igUrl(d.ig))}"`:''}><div class="pic">${d.photo?`<img src="${esc(d.photo)}" alt="">`:esc((nm||'?').slice(0,1))}</div>
+  <div class="tx"><div class="dn">${esc(nm||'댄서 미입력')}</div><div class="role">${r.photo?`<img class="av2" src="${esc(r.photo)}" alt="">`:`<span class="av2">${esc((r.name||'?').slice(0,1))}</span>`}${esc(r.name)} 역</div></div>
+  ${d.ig?`<a class="ig" href="${esc(igUrl(d.ig))}" target="_blank" rel="noopener">${esc(igTxt(d.ig))}</a>`:''}</article>`}).join('');
  if(act.length&&!mq.matches){const c=$('cards').querySelector('.mc.on');if(c&&!document.body.classList.contains('tagging')){const box=$('cards');box.scrollTo({left:c.offsetLeft-(box.clientWidth-c.clientWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
  }
 function renderTl(){const T=total();
@@ -527,6 +542,7 @@ function showIntro(v,m){const ds=dancersOf(m),nm=ds.map(d=>d.name).filter(Boolea
 function relayTick(){if(!R||!ready||R.end==null)return;const t=origT(),seg=R.items[R.i].seg,p=Math.min(1,Math.max(0,(t-seg.t)/(seg.e-seg.t)));const b=document.getElementById('rNow');if(b)b.style.width=(p*100)+'%';
  if(t>=R.end-0.15&&playing())nextRelay()}
 setInterval(relayTick,150);
+$('cards').addEventListener('click',e=>{if(mq.matches||e.target.closest('a'))return;const c=e.target.closest('.mc[data-ig]');if(c){const a=document.createElement('a');a.href=c.dataset.ig;a.target='_blank';a.rel='noopener';a.click()}});
 $('relayL').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;R&&R.m===m?stopRelay():startRelay(m)});
 $('rStop').addEventListener('click',()=>stopRelay());
 const mq=matchMedia('(min-width:861px)');
