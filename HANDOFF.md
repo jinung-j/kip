@@ -1,15 +1,17 @@
-# Coverline (KIP) 작업 인계 문서
+# kip. 작업 인계 문서
 
 마지막 정리: 2026-12-16. 새 채팅에서 이어 갈 때 이 문서부터 읽는다.
 
 ## 위치
 
-- 사이트(폰에서도 열림): https://jinung-j.github.io/cover-player/
-- GitHub 저장소: jinung-j/cover-player (공개, GitHub Pages는 main 브랜치 루트)
-- Mac 폴더: ~/Claude/cover-player (index.html, catalog.json, 예전 버전 index-old.html, open-player.command)
+- 사이트(폰에서도 열림): https://jinung-j.github.io/kip/
+- GitHub 저장소: jinung-j/kip (공개, GitHub Pages는 main 브랜치 루트)
+- 프로젝트 이름은 kip. (2026-12-17에 폴더·저장소 이름도 cover-player에서 kip으로 바꿈)
+- Mac 폴더: ~/Claude/kip (index.html, catalog.json, 예전 버전 index-old.html, open-player.command, 재생 화면 실험실 lab.html, open-lab.command)
+- 실험실은 아직 Mac에서만 연다: open-lab.command를 실행하면 http://localhost:8765/lab.html 이 열림. Claude는 Finder로 이 파일을 실행하고 진웅의 Chrome에서 확인함
 - 검증 문서: Claude 문서 "K팝 커버댄스 플랫폼 아이디어 검증 1~4단계"
 - 노션 아이디어 메모: "KIP (Kpop in Public) 아이디어"
-- Claude가 이 저장소에 푸시하려면 Claude GitHub 앱이 cover-player 저장소에 설치돼 있어야 함 (설치 완료)
+- Claude가 이 저장소에 푸시하려면 Claude GitHub 앱이 kip 저장소에 설치돼 있어야 함 (설치 완료)
 
 ## 방향 (진웅이 정한 것)
 

@@ -1,3 +1,3 @@
-# Coverline
+# kip.
 
-K-pop cover dance player prototype. Open https://jinung-j.github.io/cover-player/ on any device.
+K-pop cover dance player prototype. Open https://jinung-j.github.io/kip/ on any device.
