@@ -137,13 +137,15 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
 @media(min-width:861px){.cards{margin:0;padding:10px 0 4px}}
 .cards::-webkit-scrollbar{display:none}
 .mc{flex:0 0 44%;max-width:200px;scroll-snap-align:center;position:relative;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.07);height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;transition:transform .6s cubic-bezier(.2,.9,.2,1.15),background .5s,color .5s}
-.mc .ph{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) contrast(1.05);opacity:.55;transition:opacity .5s}
+.mc .ph{position:absolute;inset:0;background-size:cover;background-position:center 20%;filter:grayscale(1) contrast(1.05);opacity:.9;transition:filter .5s,transform 1.2s}
+.mc.on .ph{filter:none;transform:scale(1.06)}
 .mc .mono{position:absolute;right:-8%;top:-14%;font-size:120px;font-weight:900;line-height:1;letter-spacing:-.06em;color:rgba(255,255,255,.06);transition:color .5s}
-.mc::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 60%);z-index:0;transition:opacity .5s}
-.mc>*{position:relative;z-index:1}
-.mc .role{font-size:11px;font-weight:600;color:var(--sub)}
-.mc .dn{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mc .ig{font-size:12px;color:var(--sub);text-decoration:none;margin-top:2px;display:inline-block}
+.mc::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 65%);z-index:1;transition:opacity .5s}
+.mc{isolation:isolate}.mc>*{position:relative;z-index:2}.mc>.ph{position:absolute;z-index:0}.mc>.mono{position:absolute;z-index:0}.mc.has .mono{display:none}
+.mc .role{font-size:12px;font-weight:500;color:var(--sub);margin-top:3px}
+.mc .dn{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .ig{align-self:flex-start;font-size:12px;font-weight:600;color:inherit;text-decoration:none;margin-top:8px;display:inline-block;border:1px solid currentColor;border-radius:12px;padding:2px 9px;opacity:.85}
+.mc span.ig{border-style:dashed;opacity:.5}
 .mc .bio{display:none}
 .mc .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
 .mc .st b{display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -151,11 +153,13 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
 .mc .sb{height:3px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:8px;overflow:hidden}
 .mc .sb i{display:block;height:100%;background:var(--ink);width:0;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
 .mc.on{transform:none;background:var(--ink);color:#000}
-.mc.on::before{opacity:0}
+.mc.has.on{color:var(--ink);background:#000;box-shadow:0 0 0 2px var(--ink)}
+.mc.has.on .role,.mc.has.on .ig{color:rgba(255,255,255,.75)}.mc.has.on .live::before{background:#fff}
+.mc.has.on::before{opacity:1}.mc:not(.has).on::before{opacity:0}
 .mc.on .role,.mc.on .ig,.mc.on .st span{color:rgba(0,0,0,.55)}
 .mc.on .bio{color:rgba(0,0,0,.7)}
 .mc.on .mono{color:rgba(0,0,0,.08)}
-.mc.on .ph{opacity:.18}
+
 .mc.on .sb{background:rgba(0,0,0,.12)}.mc.on .sb i{background:#000}
 .mc .live{position:absolute;top:10px;left:12px;font-size:11px;font-weight:700;display:none;align-items:center;gap:6px}
 .mc.on .live{display:flex}
@@ -273,14 +277,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function demo(){return{videoId:DEMO_ID,offset:0,demo:true,song:'예시 곡',team:'예시 커버팀',city:'New York',crewIg:'',crewBio:'타임스스퀘어 원테이크 커버로 알려진 크루 (예시 소개)',timeMs:0,
  roles:['멤버 A','멤버 B','멤버 C','멤버 D','멤버 E'].map(n=>({name:n})),
- dancers:[0,1,2,3,4].map(i=>({name:'댄서 '+(i+1),ig:'',bio:'',photo:'',roles:[i]})),
+ dancers:[0,1,2,3,4].map(i=>({name:'댄서 '+(i+1),ig:'dancer_'+(i+1),bio:'',photo:'',nat:['미국','한국','브라질','필리핀','미국'][i],roles:[i]})),
  segs:[{t:0,type:'all',m:[],c:2},{t:12,type:'solo',m:[0]},{t:30,type:'solo',m:[1]},{t:44,type:'unit',m:[2,3]},{t:58,type:'solo',m:[4]},{t:70,type:'all',m:[],c:0},
   {t:90,type:'solo',m:[1]},{t:106,type:'unit',m:[0,4]},{t:120,type:'solo',m:[3]},{t:134,type:'all',m:[],c:null},{t:152,type:'solo',m:[2]},{t:168,type:'all',m:[],c:0}]}}
 function migrate(d){
  if(!d||!d.videoId)return null;
  if(d.demo&&d.videoId===DEMO_ID)return demo();
  const base={videoId:String(d.videoId),offset:+d.offset||0,demo:!!d.demo,song:d.song||'',team:d.team||'',city:d.city||'',crewIg:d.crewIg||'',crewBio:d.crewBio||'',timeMs:+d.timeMs||0};
- if(Array.isArray(d.roles)&&Array.isArray(d.dancers))return{...base,roles:d.roles.map(r=>({name:r.name||'',color:r.color})),dancers:d.dancers.map(x=>({name:x.name||'',ig:x.ig||'',bio:x.bio||'',photo:x.photo||'',roles:Array.isArray(x.roles)?x.roles:[]})),
+ if(Array.isArray(d.roles)&&Array.isArray(d.dancers))return{...base,roles:d.roles.map(r=>({name:r.name||'',color:r.color})),dancers:d.dancers.map(x=>({name:x.name||'',ig:x.ig||'',bio:x.bio||'',photo:x.photo||'',nat:x.nat||'',roles:Array.isArray(x.roles)?x.roles:[]})),
   segs:(d.segs||[]).map(s=>({t:+s.t||0,type:s.type||'solo',m:Array.isArray(s.m)?s.m:[s.m],c:s.c??null})).sort((a,b)=>a.t-b.t)};
  if(Array.isArray(d.members))return{...base,demo:false,roles:d.members.map(m=>({name:m.name})),dancers:d.members.map((m,i)=>({name:m.dancer||'',ig:m.ig||'',roles:[i]})),
   segs:(d.segs||[]).map(s=>({t:+s.t||0,type:'solo',m:[s.m],c:null})).sort((a,b)=>a.t-b.t)};
@@ -306,9 +310,6 @@ function renderMeta(){$('songTitle').textContent=S.song||'곡 제목 없음';$('
 function renderLyr(){
  $('lyr').innerHTML=S.segs.length?S.segs.map((s,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}"><span class="who">${esc(who(s))}<span class="eq"><i></i><i></i><i></i></span><span class="t">${fmt(s.t)}</span></span><span class="cv">${esc(cover(s))}</span></button>`).join('')
   :'<div class="empty">아직 태깅된 파트가 없어요. 태깅 화면에서 파트를 찍어 주세요.</div>'}
-function stats(i){const T=total();let parts=0,solo=0,center=0,on=0;
- S.segs.forEach((s,k)=>{const e=k+1<S.segs.length?S.segs[k+1].t:T,d=Math.max(0,e-s.t);if(segRoles(s).includes(i)){parts++;on+=d;if(s.type==='solo')solo+=d}if(s.type!=='solo'&&s.c===i)center++});
- return{parts,solo,center,pct:Math.round(on/T*100)}}
 const igUrl=h=>'https://instagram.com/'+encodeURIComponent(String(h).replace(/^@/,''));
 const igTxt=h=>{h=String(h).trim();return h.startsWith('@')?h:'@'+h};
 let crewKey='';
@@ -319,13 +320,13 @@ function renderCrew(){const name=S.team||'커버팀 이름 없음',key=name+'|'+
  $('crewFacts').innerHTML=[S.city&&esc(S.city),n?n+'명':'',S.crewIg?`<a href="${esc(igUrl(S.crewIg))}" target="_blank" rel="noopener">${esc(igTxt(S.crewIg))}</a>`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
  $('crewBio').textContent=S.crewBio||''}
 function renderMem(){const s=S.segs[cur],act=s?segRoles(s):[];
- $('cards').innerHTML=S.roles.map((r,i)=>{const ds=dancersOf(i),d=ds[0]||{},st=stats(i),nm=ds.map(x=>x.name).filter(Boolean).join(', ');
-  return `<article class="mc ${act.includes(i)?'on':''}" data-i="${i}">${d.photo?`<div class="ph" style="background-image:url(&quot;${esc(d.photo)}&quot;)"></div>`:''}<div class="mono" aria-hidden="true">${esc((nm||r.name||'?').slice(0,1))}</div>
+ $('cards').innerHTML=S.roles.map((r,i)=>{const ds=dancersOf(i),d=ds[0]||{},nm=ds.map(x=>x.name).filter(Boolean).join(', ');
+  return `<article class="mc ${act.includes(i)?'on':''} ${d.photo?'has':''}" data-i="${i}">${d.photo?`<div class="ph" style="background-image:url(&quot;${esc(d.photo)}&quot;)"></div>`:''}<div class="mono" aria-hidden="true">${esc((nm||r.name||'?').slice(0,1))}</div>
   <div class="live">지금 이 파트</div>
-  <div class="role">원곡 · ${esc(r.name)}</div><div class="dn">${esc(nm||'댄서 미입력')}</div>
-  ${d.ig?`<a class="ig" href="${esc(igUrl(d.ig))}" target="_blank" rel="noopener">${esc(igTxt(d.ig))}</a>`:''}${d.bio?`<div class="bio">${esc(d.bio)}</div>`:''}
-  <div class="st"><div><b>${st.parts}</b><span>파트</span></div><div><b>${fmt(st.solo)}</b><span>솔로</span></div><div><b>${st.center}</b><span>센터</span></div></div>
-  <div class="sb" aria-label="화면 점유 ${st.pct}%"><i style="width:${st.pct}%"></i></div></article>`}).join('');
+  <div class="dn">${esc(nm||'댄서 미입력')}</div>
+  <div class="role">${esc([d.nat,r.name+' 역'].filter(Boolean).join(' · '))}</div>
+  ${d.ig?`<a class="ig" href="${esc(igUrl(d.ig))}" target="_blank" rel="noopener">${esc(igTxt(d.ig))}</a>`:'<span class="ig">인스타 미입력</span>'}
+</article>`}).join('');
  if(act.length){const c=$('cards').querySelector('.mc.on');if(c&&!document.body.classList.contains('tagging')){const box=$('cards');box.scrollTo({left:c.offsetLeft-(box.clientWidth-c.clientWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
  }
 function renderTl(){const T=total();
@@ -333,7 +334,7 @@ function renderTl(){const T=total();
 function renderEditors(){
  $('rolesEd').innerHTML=S.roles.map((r,i)=>`<div class="ed" data-i="${i}"><input value="${esc(r.name)}" aria-label="${i+1}번 멤버 이름"><button type="button" class="x" data-del="${i}" aria-label="${i+1}번 멤버 삭제">×</button></div>`).join('');
  $('dancersEd').innerHTML=S.dancers.map((d,j)=>`<div class="dn" data-j="${j}"><div class="two"><input value="${esc(d.name)}" data-k="name" placeholder="댄서 이름" aria-label="댄서 ${j+1} 이름"><input value="${esc(d.ig)}" data-k="ig" placeholder="@인스타" aria-label="댄서 ${j+1} 인스타"><button type="button" class="x" data-ddel="${j}" aria-label="댄서 ${j+1} 삭제">×</button></div>
-  <input value="${esc(d.bio||'')}" data-k="bio" placeholder="한 줄 소개 (선택)" aria-label="댄서 ${j+1} 소개" style="width:100%;margin-top:6px"><input value="${esc(d.photo||'')}" data-k="photo" placeholder="사진 주소 (선택)" aria-label="댄서 ${j+1} 사진 주소" style="width:100%;margin-top:6px">
+  <input value="${esc(d.nat||'')}" data-k="nat" placeholder="국적 (예: 영국)" aria-label="댄서 ${j+1} 국적" style="width:100%;margin-top:6px"><input value="${esc(d.bio||'')}" data-k="bio" placeholder="한 줄 소개 (선택)" aria-label="댄서 ${j+1} 소개" style="width:100%;margin-top:6px"><input value="${esc(d.photo||'')}" data-k="photo" placeholder="사진 주소 (선택)" aria-label="댄서 ${j+1} 사진 주소" style="width:100%;margin-top:6px">
   <div class="chips">${S.roles.map((r,i)=>`<button type="button" data-role="${i}" aria-pressed="${d.roles.includes(i)}">${esc(r.name)}</button>`).join('')}</div></div>`).join('');
  $('keys').innerHTML=S.roles.map((r,i)=>`<button type="button" data-tag="${i}">${esc(r.name)}<small>${i<9?i+1:''}</small></button>`).join('')+`<button type="button" data-tag="all">전체<small>0</small></button>`;
  $('team').value=S.team||'';$('city').value=S.city||'';$('crewIg').value=S.crewIg||'';$('crewBioIn').value=S.crewBio||''}
