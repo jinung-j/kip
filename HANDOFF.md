@@ -4,8 +4,8 @@
 
 ## 위치
 
-- 사이트(폰에서도 열림): https://jinung-j.github.io/kip/
-- GitHub 저장소: jinung-j/kip (공개, GitHub Pages는 main 브랜치 루트)
+- 사이트(폰에서도 열림): https://jinung-jeong.github.io/kip/
+- GitHub 저장소: jinung-jeong/kip (공개, GitHub Pages는 main 브랜치 루트)
 - 프로젝트 이름은 kip. (2026-12-17에 폴더·저장소 이름도 cover-player에서 kip으로 바꿈)
 - Mac 폴더: ~/Claude/kip (index.html, catalog.json, 예전 버전 index-old.html, open-player.command, 재생 화면 실험실 lab.html, open-lab.command)
 - 실험실은 아직 Mac에서만 연다: open-lab.command를 실행하면 http://localhost:8765/lab.html 이 열림. Claude는 Finder로 이 파일을 실행하고 진웅의 Chrome에서 확인함
